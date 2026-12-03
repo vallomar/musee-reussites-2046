@@ -8,6 +8,7 @@ import Reservations from './pages/Reservations';
 import Verifier from './pages/Verifier';
 
 const Concierge = lazy(() => import('./pages/Concierge'));
+const Assistant = lazy(() => import('./pages/Assistant'));
 const conciergePage = (
   <Suspense fallback={<div className="page-loading" aria-busy="true">Chargement du Concierge IA…</div>}>
     <Concierge />
@@ -30,6 +31,14 @@ export default function App() {
         <Route path="/verifier" element={<Verifier />} />
         <Route path="/mcp" element={conciergePage} />
         <Route path="/ia" element={conciergePage} />
+        <Route
+          path="/assistant"
+          element={
+            <Suspense fallback={<div className="page-loading" aria-busy="true">Chargement du guide…</div>}>
+              <Assistant />
+            </Suspense>
+          }
+        />
         <Route path="/a-propos" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

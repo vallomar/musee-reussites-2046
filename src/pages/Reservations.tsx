@@ -7,6 +7,7 @@ import { actions, allSlots, slotView, useStore, MAX_PLACES_PER_BOOKING } from '.
 import { usePageTitle } from '../components/Layout';
 import { TrustBadge, plural } from '../components/Trust';
 import { AnimatedNumber } from '../components/AnimatedNumber';
+import { useOffline } from '../lib/offline';
 
 function SlotCard({ slot }: { slot: Slot }) {
   const { bookings, decisions, lastMcpBookingAt } = useStore();
@@ -17,6 +18,7 @@ function SlotCard({ slot }: { slot: Slot }) {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [flash, setFlash] = useState(false);
+  const { online } = useOffline();
   const max = Math.max(0, Math.min(MAX_PLACES_PER_BOOKING, v.displayedFree));
   const tour = tourById(slot.tourId)!;
   const uid = slot.id;
@@ -88,7 +90,7 @@ function SlotCard({ slot }: { slot: Slot }) {
             </select>
           </div>
         </div>
-        <button className="btn btn-primary" type="submit" disabled={max === 0 || busy}>{max === 0 ? 'Complet' : busy ? 'Réservation…' : 'Réserver'}</button>
+        <button className="btn btn-primary" type="submit" disabled={max === 0 || busy || !online}>{!online ? 'Indisponible hors ligne' : max === 0 ? 'Complet' : busy ? 'Réservation…' : 'Réserver'}</button>
         {err && <p className="field-error" id={`e-${uid}`} role="alert">{err}</p>}
         {msg && <p role="status" className="inline-status">{msg}</p>}
       </form>
@@ -100,6 +102,7 @@ export default function Reservations() {
   usePageTitle('Réservations');
   const { bookings, decisions, sync } = useStore();
   const [resetMsg, setResetMsg] = useState('');
+  const { online } = useOffline();
   const demo = slotView(allSlots.find((s) => s.id === DEMO_SLOT_ID)!, bookings, decisions);
   return (
     <>
@@ -113,6 +116,12 @@ export default function Reservations() {
         </span>
         <Link to="/mcp" className="source-chip"><Bot size={14} aria-hidden="true" /> Une IA peut aussi réserver ici : voir le Concierge IA</Link>
       </div>
+
+      {!online && (
+        <p className="notice" role="status" style={{ marginTop: '1rem', borderColor: 'var(--warn)' }}>
+          <strong>Réservation indisponible hors ligne.</strong> La réservation a besoin d’Internet : rien n’est mis en attente ni envoyé plus tard. Le <Link to="/assistant">guide du musée</Link> reste disponible sans connexion.
+        </p>
+      )}
 
       <aside className="demo-box" aria-labelledby="dd-hint">
         <div>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
-import { Accessibility, Bot, Menu, Moon, Sun, SunMoon, X } from 'lucide-react';
+import { Accessibility, Bot, Menu, MessageCircleQuestion, Moon, Sun, SunMoon, X } from 'lucide-react';
 import { actions, useStore, type Lang } from '../lib/store';
 import { useT } from '../lib/i18n';
 
@@ -63,6 +63,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     ['/frise', t('navTimeline')],
     ['/visites', t('navTours')],
     ['/reservations', t('navBookings')],
+    ['/assistant', t('navGuide')],
     ['/mcp', t('navAi')],
   ];
 
@@ -155,6 +156,12 @@ export default function Layout({ children }: { children: ReactNode }) {
       <main id="main" ref={mainRef} tabIndex={-1}>
         <div className="wrap" lang={lang === 'fr' ? undefined : 'fr'} dir={lang === 'ar' ? 'ltr' : undefined}>{children}</div>
       </main>
+      {!['/assistant', '/mcp', '/ia'].includes(loc.pathname) && (
+        <Link to="/assistant" className="ask-guide-fab" aria-label={t('askGuide')}>
+          <MessageCircleQuestion size={20} aria-hidden="true" />
+          <span className="fab-label">{t('askGuide')}</span>
+        </Link>
+      )}
       <footer className="site-footer">
         <div className="wrap footer-grid">
           <div className="footer-brand">
@@ -175,6 +182,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <h2 id="f-jury">Pour le jury</h2>
             <ul>
               <li><Link to="/mcp">Concierge IA (serveur MCP)</Link></li>
+              <li><Link to="/assistant">Guide hors ligne (Frugal AI)</Link></li>
               <li><Link to="/reservations/S-2030-SAM-14/verifier">Data Detective : vérifier un résultat</Link></li>
               <li><a href="https://github.com/vallomar/musee-reussites-2046">Code source (GitHub)</a></li>
             </ul>
