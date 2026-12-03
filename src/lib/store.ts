@@ -1,21 +1,18 @@
 import { useSyncExternalStore } from 'react';
 import type { Reservation } from './detective';
-import { runCheck, type CheckReport } from './detective';
-import { seedReservations, slots, type Slot } from '../data/slots';
+import type { AuditEntry, PublicBooking, SiteState } from './api-types';
+import type { Decision } from './slots-logic';
 
-export type DecisionStatus = 'corrige' | 'a-verifier';
-
-export interface Decision {
-  id: string;
-  slotId: string;
-  anomalyKeys: string[];
-  status: DecisionStatus;
-  reason: string;
-  decidedBy: string;
-  at: string; // ISO
-  before: number;
-  after: number;
-}
+export {
+  allSlots,
+  reservationsForSlot,
+  slotView,
+  MAX_PLACES_PER_BOOKING,
+  type Decision,
+  type DecisionStatus,
+  type SlotView,
+  type TrustStatus,
+} from './slots-logic';
 
 export type Lang = 'fr' | 'en' | 'ar';
 
@@ -26,22 +23,36 @@ export interface Settings {
   lang: Lang;
 }
 
+/** live = données partagées avec le serveur (et donc avec le serveur MCP) ; offline = repli local. */
+export type SyncStatus = 'connecting' | 'live' | 'offline';
+
+interface Persisted {
+  localBookings: Reservation[];
+  decisions: Decision[];
+  settings: Settings;
+}
+
 interface State {
+  /** réservations utilisées par les pages : celles du serveur si connecté, sinon le repli local */
   bookings: Reservation[];
   decisions: Decision[];
   settings: Settings;
+  audit: AuditEntry[];
+  sync: SyncStatus;
+  /** horodatage de la dernière réservation arrivée par le serveur MCP (pour l'animation) */
+  lastMcpBookingAt: number;
 }
 
 const KEY = 'musee-2046:v1';
 const defaultSettings: Settings = { textScale: 1, contrast: false, reduceMotion: false, lang: 'fr' };
 
-function safeLoad(): State {
+function safeLoad(): Persisted {
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const p = JSON.parse(raw);
       return {
-        bookings: Array.isArray(p.bookings) ? p.bookings : [],
+        localBookings: Array.isArray(p.bookings) ? p.bookings : [],
         decisions: Array.isArray(p.decisions) ? p.decisions : [],
         settings: { ...defaultSettings, ...(p.settings ?? {}) },
       };
@@ -49,19 +60,33 @@ function safeLoad(): State {
   } catch {
     /* stockage indisponible : on reste en mémoire */
   }
-  return { bookings: [], decisions: [], settings: defaultSettings };
+  return { localBookings: [], decisions: [], settings: defaultSettings };
 }
 
-let state: State = typeof window === 'undefined' ? { bookings: [], decisions: [], settings: defaultSettings } : safeLoad();
+const initial: Persisted = typeof window === 'undefined' ? { localBookings: [], decisions: [], settings: defaultSettings } : safeLoad();
+let localBookings = initial.localBookings;
+let serverBookings: Reservation[] | null = null;
+let state: State = {
+  bookings: localBookings,
+  decisions: initial.decisions,
+  settings: initial.settings,
+  audit: [],
+  sync: 'connecting',
+  lastMcpBookingAt: 0,
+};
 const listeners = new Set<() => void>();
 
-function set(next: Partial<State>) {
-  state = { ...state, ...next };
+function persist() {
   try {
-    localStorage.setItem(KEY, JSON.stringify(state));
+    localStorage.setItem(KEY, JSON.stringify({ bookings: localBookings, decisions: state.decisions, settings: state.settings }));
   } catch {
     /* ignore */
   }
+}
+
+function set(next: Partial<State>, save = true) {
+  state = { ...state, ...next };
+  if (save) persist();
   listeners.forEach((l) => l());
 }
 
@@ -76,60 +101,126 @@ export function useStore(): State {
   );
 }
 
+const toReservation = (b: PublicBooking): Reservation => ({
+  row: b.ref,
+  id: b.ref,
+  slotId: b.slotId,
+  visitor: b.visitor,
+  places: b.places,
+  createdAt: b.createdAt,
+});
+
+/* ───────── Synchronisation avec le serveur ───────── */
+
+const API = '/api/site';
+let lastAuditId = 0;
+let pollMs = 3000;
+let timer: number | undefined;
+let inflight = false;
+
+async function pull() {
+  if (inflight) return;
+  inflight = true;
+  try {
+    const res = await fetch(`${API}?since=${lastAuditId}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = (await res.json()) as SiteState;
+    const incoming = data.bookings.map(toReservation);
+    let audit = state.audit;
+    if (data.lastAuditId < lastAuditId) audit = []; // la démo a été réinitialisée côté serveur
+    if (data.audit.length) {
+      const known = new Set(audit.map((a) => a.id));
+      audit = [...audit, ...data.audit.filter((a) => !known.has(a.id))].sort((a, b) => a.id - b.id).slice(-80);
+    }
+    const prevRefs = new Set((serverBookings ?? []).map((b) => b.id));
+    const newMcp = serverBookings !== null && data.bookings.some((b) => b.source === 'mcp' && !prevRefs.has(b.ref));
+    lastAuditId = data.lastAuditId;
+    serverBookings = incoming;
+    set({ bookings: incoming, audit, sync: 'live', ...(newMcp ? { lastMcpBookingAt: Date.now() } : {}) }, false);
+  } catch {
+    if (state.sync !== 'offline') set({ sync: 'offline', bookings: localBookings }, false);
+    serverBookings = null;
+  } finally {
+    inflight = false;
+  }
+}
+
+function schedule() {
+  window.clearTimeout(timer);
+  timer = window.setTimeout(async () => {
+    if (document.visibilityState === 'visible') await pull();
+    schedule();
+  }, pollMs);
+}
+
+export function startSync() {
+  if (typeof window === 'undefined') return;
+  void pull();
+  schedule();
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void pull();
+  });
+}
+
+/** La page Concierge IA demande un rafraîchissement plus rapide pour le journal en direct. */
+export function setLivePolling(fast: boolean) {
+  pollMs = fast ? 1200 : 3000;
+  if (typeof window !== 'undefined') schedule();
+}
+
+export const refreshNow = () => pull();
+
+export type BookResult = { ok: true; reservation: Reservation; live: boolean } | { ok: false; error: string };
+
 export const actions = {
-  addBooking(slotId: string, visitor: string, places: number): Reservation {
-    const n = state.bookings.length + 1;
-    const res: Reservation = {
+  async addBooking(slotId: string, visitor: string, places: number): Promise<BookResult> {
+    if (state.sync !== 'offline') {
+      try {
+        const res = await fetch(API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'book', slotId, visitor, places }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.ok) {
+          await pull();
+          return { ok: true, live: true, reservation: { row: data.ref, id: data.ref, slotId, visitor: data.visitor, places, createdAt: new Date().toISOString() } };
+        }
+        if (res.status < 500) return { ok: false, error: data.error ?? 'Réservation refusée.' };
+      } catch {
+        /* réseau indisponible : repli local ci-dessous */
+      }
+    }
+    const n = localBookings.length + 1;
+    const r: Reservation = {
       row: `V${String(n).padStart(2, '0')}`,
-      id: `R-${9000 + n}`,
+      id: `R-${9500 + n}`,
       slotId,
       visitor: visitor.trim() || 'Visiteur',
       places,
       createdAt: new Date().toISOString(),
     };
-    set({ bookings: [...state.bookings, res] });
-    return res;
+    localBookings = [...localBookings, r];
+    set({ bookings: serverBookings ?? localBookings });
+    return { ok: true, live: false, reservation: r };
   },
   decide(d: Omit<Decision, 'id' | 'at'>) {
     const decision: Decision = { ...d, id: `D-${String(state.decisions.length + 1).padStart(3, '0')}`, at: new Date().toISOString() };
     set({ decisions: [...state.decisions, decision] });
     return decision;
   },
+  /** Remet la démo à zéro : décisions locales + données partagées du serveur. */
   resetDemo() {
-    set({ bookings: [], decisions: [] });
+    localBookings = [];
+    set({ decisions: [], bookings: serverBookings ? [] : [], audit: [] });
+    void fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'reset' }) })
+      .then(() => {
+        lastAuditId = 0;
+        return pull();
+      })
+      .catch(() => undefined);
   },
   setSettings(s: Partial<Settings>) {
     set({ settings: { ...state.settings, ...s } });
   },
 };
-
-export function reservationsForSlot(slotId: string, bookings: Reservation[]) {
-  return [...seedReservations, ...bookings].filter((r) => r.slotId === slotId);
-}
-
-export type TrustStatus = 'ok' | 'anomalie' | 'corrige' | 'a-verifier';
-
-export interface SlotView {
-  slot: Slot;
-  reservations: Reservation[];
-  report: CheckReport;
-  decision?: Decision;
-  status: TrustStatus;
-  /** nombre affiché à l'utilisateur, selon la décision prise */
-  displayedFree: number;
-}
-
-const sameKeys = (a: string[], b: string[]) => a.length === b.length && [...a].sort().join('|') === [...b].sort().join('|');
-
-export function slotView(slot: Slot, bookings: Reservation[], decisions: Decision[]): SlotView {
-  const reservations = reservationsForSlot(slot.id, bookings);
-  const report = runCheck(slot.capacity, reservations);
-  const keys = report.anomalies.map((a) => a.key);
-  const decision = [...decisions].reverse().find((d) => d.slotId === slot.id && sameKeys(d.anomalyKeys, keys));
-  let status: TrustStatus = 'ok';
-  if (report.anomalies.length) status = decision ? decision.status : 'anomalie';
-  const displayedFree = status === 'corrige' ? report.after.free : report.before.free;
-  return { slot, reservations, report, decision, status, displayedFree };
-}
-
-export const allSlots = slots;

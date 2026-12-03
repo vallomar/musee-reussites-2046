@@ -1,4 +1,4 @@
-import type { Reservation } from '../lib/detective';
+import type { Reservation } from '../lib/detective.js';
 
 export interface Slot {
   id: string;

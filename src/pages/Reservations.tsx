@@ -17,11 +17,13 @@ function SlotCard({ slot }: { slot: Slot }) {
   const tour = tourById(slot.tourId)!;
   const uid = slot.id;
 
-  const submit = (ev: FormEvent) => {
+  const submit = async (ev: FormEvent) => {
     ev.preventDefault();
     if (!name.trim()) { setErr('Indiquez un prénom ou un pseudonyme.'); setMsg(''); return; }
     if (places < 1 || places > max) { setErr(`Choisissez entre 1 et ${max} place(s).`); setMsg(''); return; }
-    const r = actions.addBooking(slot.id, name, places);
+    const out = await actions.addBooking(slot.id, name, places);
+    if (!out.ok) { setErr(out.error); setMsg(''); return; }
+    const r = out.reservation;
     setErr('');
     setMsg(`Réservation ${r.id} enregistrée : ${plural(places, 'place', 'places')} pour ${r.visitor}. Bonne visite !`);
     setName('');
