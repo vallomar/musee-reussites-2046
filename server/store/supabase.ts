@@ -5,16 +5,19 @@ import type { AuditInput, BookOutcome, ConsumeOutcome, HitOutcome, Store, Stored
  * Stockage de production : Postgres (Supabase, offre gratuite).
  * On n'appelle que des fonctions SQL `musee_*` (SECURITY DEFINER) : les tables ont le RLS
  * activé sans aucune politique, la clé utilisée ne peut donc rien lire ni écrire directement.
- * La clé reste côté serveur (variable d'environnement), elle n'est jamais envoyée au navigateur.
+ * La clé Supabase publishable n'étant pas un secret, chaque fonction exige aussi l'en-tête
+ * `x-musee-secret` (MUSEE_DB_SECRET, côté serveur uniquement) : sans lui, appeler les fonctions
+ * directement avec la clé publique est refusé.
  */
 export class SupabaseStore implements Store {
   readonly kind = 'supabase' as const;
-  constructor(private url: string, private key: string) {}
+  /** `secret` : secret serveur exigé par les fonctions SQL (en-tête x-musee-secret), en plus de la clé. */
+  constructor(private url: string, private key: string, private secret = '') {}
 
   private async rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
     const res = await fetch(`${this.url}/rest/v1/rpc/${fn}`, {
       method: 'POST',
-      headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json' },
+      headers: { apikey: this.key, Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json', 'x-musee-secret': this.secret },
       body: JSON.stringify(args),
       signal: AbortSignal.timeout(8000),
     });

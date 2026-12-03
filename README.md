@@ -183,7 +183,7 @@ Vidéo muette de 30 s : [docs/demo-mcp.mp4](docs/demo-mcp.mp4) · PDF du rendu :
 
 ### Où sont stockées les données
 
-Vercel n’a pas de disque persistant. En production, les réservations, jetons, compteurs de débit et journal vivent dans des tables `musee_*` d’un Postgres **Supabase (offre gratuite)**. Les tables ont le RLS activé **sans aucune politique** : on n’y accède que par des fonctions SQL `SECURITY DEFINER` (réservation atomique avec verrou par créneau, consommation unique des jetons, compteur de débit). La clé n’est utilisée que côté serveur. En local : un fichier `.data/musee.json` partagé par `npm run dev` et `npm run mcp:stdio`. Dans les tests : la mémoire.
+Vercel n’a pas de disque persistant. En production, les réservations, jetons, compteurs de débit et journal vivent dans des tables `musee_*` d’un Postgres **Supabase (offre gratuite)**. Les tables ont le RLS activé **sans aucune politique** : on n’y accède que par des fonctions SQL `SECURITY DEFINER` (réservation atomique avec verrou par créneau, consommation unique des jetons, compteur de débit), qui exigent en plus un secret connu du seul serveur (`MUSEE_DB_SECRET`). En local : un fichier `.data/musee.json` partagé par `npm run dev` et `npm run mcp:stdio`. Dans les tests : la mémoire.
 
 ---
 

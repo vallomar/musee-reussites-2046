@@ -70,7 +70,7 @@ Chaque appel d’outil est enregistré : heure, canal (MCP / site / système), o
 
 - Les réservations de démonstration utilisent des prénoms fictifs. Aucune connexion, aucun e-mail, aucun traceur.
 - `.env` est ignoré par git ; les variables attendues sont décrites dans `.env.example`.
-- La clé Supabase est une clé publishable utilisée **uniquement côté serveur**. Les tables `musee_*` ont le RLS activé sans aucune politique : cette clé ne peut ni lire ni écrire les tables directement, seulement appeler les fonctions `musee_*` prévues (dont les droits sont révoqués pour `public` et accordés explicitement).
+- La clé Supabase est une clé publishable (publique par nature), utilisée côté serveur. Les tables `musee_*` ont le RLS activé sans aucune politique : cette clé ne peut ni lire ni écrire les tables directement. Les fonctions `musee_*` vérifient en plus un **secret serveur** (en-tête `x-musee-secret`, variable `MUSEE_DB_SECRET`, comparé à une empreinte SHA-256 stockée dans une table privée) : quelqu’un qui aurait la clé publique ne peut donc pas appeler ces fonctions en contournant les règles du serveur (capacité, débit, jetons).
 - Les données de démo reviennent à l’état d’origine après 30 minutes sans activité (et avec le bouton « Réinitialiser la démo »).
 
 ## 8. Transport HTTP
