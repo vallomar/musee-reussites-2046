@@ -5,17 +5,18 @@
 # Musée des réussites de l’Humanité
 ### 2006 → 2046 · souvenirs du futur · maintenant ouvert aux IA
 
-**Nuit de l’Info 2026** · Sujet national + défis **Data Detective** (BGH Experts & Conseils) et **« IA qu’a demander »** (Cyberg)
+**Nuit de l’Info 2026** · Sujet national + défis **Data Detective** (BGH Experts & Conseils), **« IA qu’a demander »** (Cyberg) et **Frugal AI** (FST-UN)
 Équipe **MAURINIGHT** · FST, Université de Nouakchott 🇲🇷
 
 [![Site en ligne](https://img.shields.io/badge/Site-en%20ligne-eab94a?style=for-the-badge)](https://musee-reussites-2046.vercel.app)
 [![Concierge IA](https://img.shields.io/badge/🤖%20Concierge%20IA-serveur%20MCP-5eead4?style=for-the-badge)](https://musee-reussites-2046.vercel.app/mcp)
+[![Guide hors ligne](https://img.shields.io/badge/📴%20Guide%20hors%20ligne-Frugal%20AI-8be0a4?style=for-the-badge)](https://musee-reussites-2046.vercel.app/assistant)
 [![Data Detective](https://img.shields.io/badge/🔎%20Data%20Detective-vérifier%20un%20résultat-b8a6ff?style=for-the-badge)](https://musee-reussites-2046.vercel.app/reservations/S-2030-SAM-14/verifier)
 
 ![MCP](https://img.shields.io/badge/MCP-2026--07--28%20%2B%202025-5eead4)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-40%20%2F%2040-7ee2a8)
+![Tests](https://img.shields.io/badge/tests-47%20%2F%2047-7ee2a8)
 ![Accessibilité](https://img.shields.io/badge/Lighthouse%20a11y-100-7ee2a8)
 ![Licence](https://img.shields.io/badge/licence-MIT-b8a6ff)
 
@@ -26,6 +27,7 @@
 - **Site :** https://musee-reussites-2046.vercel.app
 - **Serveur MCP (Streamable HTTP) :** `https://musee-reussites-2046.vercel.app/api/mcp`
 - **Démo en direct pour le jury :** https://musee-reussites-2046.vercel.app/mcp
+- **Guide hors ligne (Frugal AI) :** https://musee-reussites-2046.vercel.app/assistant · [section dédiée](#frugal-ai)
 - **Clés de démo publiques** (données de démonstration uniquement, rien de réel) :
   - `demo_lecteur_2046` : lecture seule
   - `demo_reserve_2046` : lecture + réservation
@@ -248,12 +250,87 @@ npm test
 
 `src/lib/detective.test.ts` (Vitest), 10 tests : cas normal, valeur manquante comptée 0, créneau démo **12 → 13** (27 réservées sur 40), détection exacte de R-0412 (L04/L06), **rejeu répété** identique et sans effet de bord, idempotence de la correction, valeur manquante (13 → 12 estimé), valeurs incohérentes, doublon probable, réservation ajoutée par un visiteur (9 → 10).
 
+<a id="frugal-ai"></a>
+
+## Frugal AI Challenge (FST-UN) : « Une IA accessible à tous, même sans Internet »
+
+**Démo :** https://musee-reussites-2046.vercel.app/assistant · fiche technique : [docs/fiche-technique.md](docs/fiche-technique.md) ([PDF](docs/fiche-technique.pdf)) · mesures : [docs/measurements.md](docs/measurements.md)
+
+Le **Guide du musée** répond aux questions des visiteurs (« Quelles œuvres parlent de l’eau potable ? », « Que visiter en 20 minutes ? », « Où réserver une visite guidée ? ») en **français, anglais ou arabe**, **sur l’appareil**, même **sans connexion**. Pas de gros modèle : une petite base locale (≈ 34 Ko gzip) et une recherche hybride qui tourne en moins de 5 ms (p95) avec un processeur ralenti 4 fois. Chaque réponse cite ses **sources** (liens vers les vraies pages) et affiche un **niveau de confiance**. Quand il n’est pas sûr, le guide le dit au lieu d’inventer.
+
+### Ce qui est fait
+- Page `/assistant` + bouton flottant « Demander au guide » sur les pages du musée, lien « Guide » dans le menu.
+- Réponses **extractives** (composées à partir des textes du musée, jamais générées), avec sources et confiance élevée / moyenne / faible.
+- **FR / EN / AR** (détection automatique ou choix manuel), interface et réponses en **RTL** pour l’arabe. Petite liste **hassaniya expérimentale** (vocabulaire limité, à valider par des locuteurs).
+- **PWA hors ligne** : service worker généré au build, badge « En ligne / Hors ligne » et « Prêt hors ligne ». La réservation affiche « Réservation indisponible hors ligne » et ne met rien en attente.
+- **Vie privée** : les questions ne quittent pas l’appareil (aucun envoi, aucun journal, aucune mesure d’audience). Historique en mémoire seulement, bouton « Effacer ».
+- **Accessibilité** : clavier, focus visible, région `aria-live`, contraste AA, zoom 200 %, cibles de 44 px, **dictée** et **lecture à voix haute** (Web Speech API si le navigateur la propose), option **« Texte simple »**.
+
+### Architecture
+```mermaid
+flowchart LR
+  D[src/data/*<br/>œuvres, salles, visites] --> B[npm run build:kb]
+  T[scripts/kb/*<br/>traductions EN/AR, infos pratiques,<br/>lexique + hassaniya] --> B
+  B --> K[(public/kb/index.json<br/>48 docs · ≈34 Ko gzip)]
+  K -->|précaché par sw.js| N[Navigateur]
+  subgraph N[Navigateur du visiteur, hors ligne possible]
+    Q[Question FR/EN/AR] --> L[Normalisation + détection de langue]
+    L --> E[Élargissement : lexique, hassaniya, fautes de frappe]
+    E --> R[BM25 + vecteurs 3-grammes hachés]
+    R --> C{Confiance}
+    C -->|élevée/moyenne| A[Réponse extractive + sources]
+    C -->|faible| U[« Je ne suis pas sûr » + contenus proches]
+  end
+```
+
+### Lancer et tester
+```bash
+npm install
+npm run build:kb      # régénère public/kb/index.json (déterministe)
+npm run dev           # http://localhost:5173/assistant (le hors ligne n'est actif qu'en production)
+npm test              # tests Vitest, dont le moteur du guide
+npm run build && npx playwright test   # tests de bout en bout : hors ligne, incertitude, arabe, anciennes pages
+npm run build && npm run measure       # mesures → docs/measurements.{json,md}
+```
+Playwright peut utiliser un Chrome déjà installé : `CHROME_PATH=/usr/bin/google-chrome npx playwright test`. Pour tester le site déployé : `BASE_URL=https://musee-reussites-2046.vercel.app npx playwright test`.
+
+### Tester le mode hors ligne, pas à pas
+1. Ouvrir **https://musee-reussites-2046.vercel.app/assistant** avec Internet (Chrome, Edge, Firefox ou Safari récent).
+2. Attendre le badge vert **« Prêt hors ligne »** (quelques secondes).
+3. Couper le réseau : **mode avion**, ou DevTools (F12) › onglet *Network* › *Offline*.
+4. **Recharger** la page : elle s’ouvre, le badge indique **« Hors ligne »**.
+5. Poser 3 questions :
+   - « Quelles œuvres parlent de l’eau potable ? » → *Les serres à rosée de l’Adrar*, *L’eau douce de Nouadhibou*, avec sources et confiance élevée.
+   - « ما المعروضات التي تتحدث عن ماء الشرب؟ » → la même réponse **en arabe**, de droite à gauche.
+   - « Où réserver une visite guidée ? » → la marche à suivre + **« Réservation indisponible hors ligne »**.
+6. Bonus : « Quel temps fera-t-il demain à Rosso ? » → **confiance faible**, « Je ne suis pas sûr… » et les contenus les plus proches, sans rien inventer.
+7. Les salles, la frise et les fiches d’œuvres s’ouvrent aussi hors ligne. Le Concierge IA (`/mcp`), l’API et le contrôle Data Detective restent **réseau seul** (jamais mis en cache).
+
+### Résultats mesurés (détails et protocole : [docs/measurements.md](docs/measurements.md))
+| | |
+|---|---|
+| Code du guide | **12,6 Ko** JS gzip (chargé seulement sur `/assistant`) |
+| Base de connaissances | **33,6 Ko** gzip |
+| Temps de réponse, CPU ralenti 4× | médiane **0,4 ms**, p95 **4,2 ms** |
+| Réseau pour 10 questions | **0 octet** en ligne comme hors ligne |
+| Qualité (30 questions FR/EN/AR) | hit@1 **29/30**, hit@3 **30/30** · jeu de contrôle : 8/10 et 10/10 |
+| Hors sujet signalé « confiance faible » | **5/5** |
+| Lighthouse `/assistant` (mobile) | Performance 95 · Accessibilité 100 · Bonnes pratiques 96 · installable |
+
+### Limites (honnêtes)
+- Le guide ne connaît que le contenu du musée : il **retrouve et cite**, il ne raisonne pas et ne reformule pas librement.
+- Les textes complets des œuvres sont en français ; les réponses EN/AR utilisent des titres et résumés traduits à la main.
+- Hassaniya : quelques mots seulement (eau, école, médecin, marché, lait de chamelle…), **expérimental**.
+- La dictée dépend du navigateur (souvent absente sur Firefox) et peut nécessiter Internet ; la lecture à voix haute dépend des voix installées (l’arabe n’est pas toujours disponible).
+- Le mode « IA locale » optionnel (petit modèle quantifié en WebAssembly) n’est **pas livré** : c’est une perspective (voir la fiche technique).
+
 ## Lancer en local
 
 ```bash
 npm install
 npm run dev        # site + API + serveur MCP : http://localhost:5173
-npm test           # 40 tests (Vitest)
+npm test           # 47 tests (Vitest)
+npm run build:kb   # base du guide hors ligne
 npm run build      # vérification TypeScript + build de production dans dist/
 npm run mcp:stdio  # serveur MCP en stdio
 npm run demo       # scénario MCP de bout en bout, sans clé d'IA
@@ -276,8 +353,10 @@ api/           mcp.ts (serveur MCP HTTP), site.ts (état partagé pour le site)
 server/        domain/ (métier), mcp/ (outils, stdio), security/ (clés, jetons, anti-injection), store/ (Supabase, fichier, mémoire), http/
 src/data/      rooms.ts, exhibits.ts (30 œuvres), tours.ts, slots.ts
 src/lib/       detective.ts, slots-logic.ts (partagés), store.ts (état du site + synchro), mcp-browser.ts (client MCP du navigateur)
-src/pages/     Home, Museum, Tours, Reservations, Verifier (Data Detective), Concierge (/mcp)
-scripts/       demo.ts, screenshots.mjs, doc-shots.mjs
+src/assistant/ engine.ts (recherche + réponses du guide), text.ts (normalisation FR/EN/AR), ui-strings.ts
+src/pages/     Home, Museum, Tours, Reservations, Verifier (Data Detective), Concierge (/mcp), Assistant (/assistant)
+scripts/       demo.ts, screenshots.mjs, doc-shots.mjs, build-kb.ts, kb/ (traductions, FAQ, lexique), sw-template.js, measure.mjs
+tests/         guide-cases.json, guide-heldout.json, guide.test.ts, e2e/ (Playwright)
 ```
 
 ## Accessibilité
