@@ -14,8 +14,8 @@ export function Logo({ size = 38 }: { size?: number }) {
         </linearGradient>
       </defs>
       <circle cx="24" cy="24" r="22" fill="none" stroke="url(#lg)" strokeWidth="2.5" strokeDasharray="4 3" />
-      <path d="M12 34V22l12-8 12 8v12" fill="none" stroke="#eef1fa" strokeWidth="2.5" strokeLinejoin="round" />
-      <path d="M17 34v-9M24 34v-9M31 34v-9" stroke="#eef1fa" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M12 34V22l12-8 12 8v12" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M17 34v-9M24 34v-9M31 34v-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
       <circle cx="24" cy="20" r="2.5" fill="#ffd166" />
     </svg>
   );
