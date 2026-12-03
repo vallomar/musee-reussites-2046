@@ -104,7 +104,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             </nav>
             <div className="header-tools">
               <button
-                className="icon-btn"
+                className="icon-btn theme-btn"
                 aria-label={`Thème : ${settings.theme === 'auto' ? 'automatique' : settings.theme === 'light' ? 'clair' : 'sombre'} (changer)`}
                 title="Thème clair / sombre"
                 onClick={() => actions.setSettings({ theme: settings.theme === 'auto' ? 'light' : settings.theme === 'light' ? 'dark' : 'auto' })}
@@ -134,6 +134,12 @@ export default function Layout({ children }: { children: ReactNode }) {
             <button className="chip" aria-pressed={settings.reduceMotion} onClick={() => actions.setSettings({ reduceMotion: !settings.reduceMotion })}>
               <span aria-hidden="true">⏸</span> {t('motion')}
             </button>
+            <fieldset>
+              <legend>Thème</legend>
+              {([['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']] as const).map(([v, l]) => (
+                <button key={v} className="chip" aria-pressed={settings.theme === v} onClick={() => actions.setSettings({ theme: v })}>{l}</button>
+              ))}
+            </fieldset>
             <fieldset>
               <legend>{t('language')}</legend>
               {langs.map(([v, l, name]) => (

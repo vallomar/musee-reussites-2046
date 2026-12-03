@@ -249,16 +249,27 @@ function LiveCounter() {
 function ToolsList() {
   const [tools, setTools] = useState<ToolInfo[] | null>(null);
   const [err, setErr] = useState('');
+  const [visible, setVisible] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  // le client MCP (SDK officiel) n'est chargé que quand la liste arrive à l'écran
   useEffect(() => {
+    const el = boxRef.current;
+    if (!el || !('IntersectionObserver' in window)) { setVisible(true); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setVisible(true); io.disconnect(); } }, { rootMargin: '300px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!visible) return;
     let alive = true;
     mcpClient(DEMO_READER_KEY)
       .then((c) => c.listTools())
       .then((r) => alive && setTools(r.tools))
       .catch(() => alive && setErr('Impossible de joindre le serveur MCP pour l’instant.'));
     return () => { alive = false; };
-  }, []);
+  }, [visible]);
   if (err) return <p className="notice">{err}</p>;
-  if (!tools) return <div className="tools-grid" aria-busy="true">{Array.from({ length: 6 }, (_, i) => <div key={i} className="tool-card skeleton-card" />)}</div>;
+  if (!tools) return <div ref={boxRef} className="tools-grid" aria-busy="true">{Array.from({ length: 6 }, (_, i) => <div key={i} className="tool-card skeleton-card" />)}</div>;
   return (
     <div className="tools-grid">
       {tools.map((t) => {

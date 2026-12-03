@@ -42,7 +42,7 @@ export function Room() {
       <p className="kicker room-ink">{room.floor}</p>
       <h1><span aria-hidden="true">{room.emoji} </span>{room.name}</h1>
       <p className="lead">{room.intro}</p>
-      <div className="grid" style={{ marginTop: '1.5rem' }}>
+      <div className="grid grid-3" style={{ marginTop: '1.5rem' }}>
         {list.map((e) => <ExhibitCard key={e.id} e={e} headingLevel={2} />)}
       </div>
       <p style={{ marginTop: '2rem' }}>
