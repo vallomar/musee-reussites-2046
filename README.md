@@ -156,6 +156,8 @@ npx @modelcontextprotocol/inspector --cli https://musee-reussites-2046.vercel.ap
 
 ### Le scénario de démo (2 minutes)
 
+Vidéo muette de 30 s : [docs/demo-mcp.mp4](docs/demo-mcp.mp4) · PDF du rendu : [docs/ia-qua-demander-rendu.pdf](docs/ia-qua-demander-rendu.pdf) · script vidéo : [VIDEO-SCRIPT.md](VIDEO-SCRIPT.md)
+
 1. Ouvrir https://musee-reussites-2046.vercel.app/mcp et cliquer **Réinitialiser la démo**.
 2. Dans Claude (ou avec le bouton **Lancer la démo en direct** de la page, ou `npm run demo`), demander : *« Trouve une visite sur les inventions samedi après-midi, dis-moi s’il reste des places, et réserve 2 places pour Omar. »*
 3. L’IA appelle `list_tours`, `check_availability` (12 affichées, 13 vérifiées), puis `book_tour` qui renvoie un **aperçu** : rien n’est réservé.
