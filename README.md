@@ -1,4 +1,26 @@
-# Musée des réussites de l’Humanité (2006 – 2046)
+<div align="center">
+
+<img src="public/favicon.svg" width="88" alt="Logo du musée" />
+
+# Musée des réussites de l’Humanité
+### 2006 → 2046 · souvenirs du futur
+
+**Nuit de l’Info 2026** · Sujet national + défi **Data Detective** (BGH Experts & Conseils)
+Équipe **MAURINIGHT** · FST, Université de Nouakchott 🇲🇷
+
+[![Démo en ligne](https://img.shields.io/badge/Démo-en%20ligne-ffd166?style=for-the-badge)](https://musee-reussites-2046.vercel.app)
+[![Data Detective](https://img.shields.io/badge/🔎%20Data%20Detective-vérifier%20un%20résultat-7ce0d3?style=for-the-badge)](https://musee-reussites-2046.vercel.app/reservations/S-2030-SAM-14/verifier)
+
+![React](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-10%20%2F%2010-8be0a4)
+![Accessibilité](https://img.shields.io/badge/Lighthouse%20a11y-100-8be0a4)
+![Licence](https://img.shields.io/badge/licence-MIT-b8a4ff)
+
+</div>
+
+---
 
 > **FR.** Un musée virtuel, ouvert à tous, des inventions, découvertes et aventures humaines entre 2006 et 2046 : six salles thématiques, une frise chronologique, des visites guidées narrées et une billetterie dont **chaque chiffre est vérifiable** (défi *Data Detective*).
 >
