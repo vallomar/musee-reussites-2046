@@ -80,7 +80,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <header className="site-header">
         <div className="wrap">
           <div className="header-row">
-            <Link to="/" className="brand" aria-label={`${t('museum')}, ${t('navHome')}`}>
+            <Link to="/" className="brand">
               <Logo />
               <span className="brand-name">
                 {t('museum')}
@@ -117,7 +117,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <fieldset>
               <legend>{t('textSize')}</legend>
               {sizes.map(([v, l, aria]) => (
-                <button key={l} className="chip" aria-pressed={settings.textScale === v} aria-label={`${t('textSize')} ${aria}`} onClick={() => actions.setSettings({ textScale: v })}>
+                <button key={l} className="chip" aria-pressed={settings.textScale === v} aria-label={`${l} (${t('textSize')} ${aria})`} onClick={() => actions.setSettings({ textScale: v })}>
                   {l}
                 </button>
               ))}
@@ -131,7 +131,7 @@ export default function Layout({ children }: { children: ReactNode }) {
             <fieldset>
               <legend>{t('language')}</legend>
               {langs.map(([v, l, name]) => (
-                <button key={v} className="chip" lang={v} aria-pressed={lang === v} aria-label={name} onClick={() => actions.setSettings({ lang: v })}>
+                <button key={v} className="chip" lang={v} aria-pressed={lang === v} aria-label={`${l} ${name}`} onClick={() => actions.setSettings({ lang: v })}>
                   {l}
                 </button>
               ))}
