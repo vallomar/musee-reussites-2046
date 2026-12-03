@@ -551,6 +551,8 @@ tr.total td { font-weight: 800; background: var(--panel-2); }
 
 /* ───────── Guide du musée (Frugal AI, hors ligne) */
 .guide { max-width: 860px; }
+.guide-loading { min-height: 100vh; }
+.guide-box { min-height: 21rem; }
 .guide-status { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; margin: var(--space-4) 0 var(--space-5); }
 .guide-status .pill { font-size: .8rem; padding: .3rem .7rem; }
 .guide-privacy { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .9rem; }
@@ -586,14 +588,14 @@ tr.total td { font-weight: 800; background: var(--panel-2); }
 .guide-detail { display: block; color: var(--muted); font-size: .95rem; }
 .guide-note { margin: .7rem 0 0; font-size: .92rem; color: var(--muted); }
 .guide-note.warn { color: var(--text); background: color-mix(in srgb, var(--warn) 14%, transparent); border-radius: var(--radius-sm); padding: .5rem .75rem; }
-.guide-sources { margin-top: .8rem; padding-top: .6rem; border-top: 1px dashed var(--line-strong); font-size: .86rem; color: var(--faint); display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: baseline; }
+.guide-sources { margin-top: .8rem; padding-top: .6rem; border-top: 1px dashed var(--line-strong); font-size: .86rem; color: var(--muted); display: flex; flex-wrap: wrap; gap: .3rem .6rem; align-items: baseline; }
 .guide-sources ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: .3rem .5rem; }
 .guide-sources a { color: var(--link); }
 .guide-small { font-size: .86rem; margin-top: var(--space-4); }
 .guide-metrics { margin-top: var(--space-5); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: .75rem 1rem; }
 .guide-metrics summary { cursor: pointer; font-weight: 650; display: flex; align-items: center; gap: .4rem; min-height: 36px; }
 .guide-metrics dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: .6rem 1.2rem; margin: .6rem 0 0; }
-.guide-metrics dt { font-size: .8rem; color: var(--faint); }
+.guide-metrics dt { font-size: .8rem; color: var(--muted); }
 .guide-metrics dd { margin: 0; font-family: var(--font-mono); font-size: .9rem; }
 @media (max-width: 560px) { .guide-input-row { flex-direction: column; } .guide-actions { justify-content: flex-end; } .guide-box { padding: var(--space-4); } }
 .ask-guide-fab { position: fixed; inset-inline-end: 1rem; bottom: 1rem; z-index: 25; display: inline-flex; align-items: center; gap: .45rem; min-height: 48px; padding: .6rem 1rem; border-radius: var(--radius-pill); background: var(--accent-2); color: #04201c; font-weight: 700; text-decoration: none; box-shadow: var(--shadow-2); border: 1px solid color-mix(in srgb, #000 20%, var(--accent-2)); }

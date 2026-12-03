@@ -1,1 +1,21 @@
-{ "name": "Musée des réussites de l’Humanité 2006-2046", "short_name": "Musée 2046", "start_url": "/", "display": "standalone", "background_color": "#0a0f1f", "theme_color": "#0a0f1f", "lang": "fr", "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{
+  "id": "/",
+  "name": "Musée des réussites de l’Humanité 2006-2046",
+  "short_name": "Musée 2046",
+  "description": "Musée virtuel des réussites de l’Humanité, avec un guide qui fonctionne sans Internet.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a0f1f",
+  "theme_color": "#0a0f1f",
+  "lang": "fr",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Guide du musée (hors ligne)", "short_name": "Guide", "url": "/assistant", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

@@ -87,7 +87,8 @@ function offlineSw(): Plugin {
       }
       walk(outDir)
       const pre = files.filter((f) => {
-        if (f === 'sw.js' || f === 'robots.txt') return false
+        if (f === 'sw.js' || f === 'robots.txt' || f === 'precache.json') return false
+        if (/^icon-.*\.png$/.test(f)) return f === 'icon-192.png'
         if (f.endsWith('.woff2')) return /(inter|fraunces|jetbrains-mono)-latin(-ext)?-wght-normal/.test(f)
         if (f.startsWith('assets/') && (f.endsWith('.js') || f.endsWith('.css'))) return keep.has(f)
         return true

@@ -34,7 +34,7 @@ export default function App() {
         <Route
           path="/assistant"
           element={
-            <Suspense fallback={<div className="page-loading" aria-busy="true">Chargement du guide…</div>}>
+            <Suspense fallback={<div className="page-loading guide-loading" aria-busy="true">Chargement du guide…</div>}>
               <Assistant />
             </Suspense>
           }

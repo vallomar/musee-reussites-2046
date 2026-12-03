@@ -7,18 +7,21 @@ import { UI } from '../assistant/ui-strings';
 import { usePageTitle } from '../components/Layout';
 import { useT } from '../lib/i18n';
 import { refreshOfflineStatus, useOffline } from '../lib/offline';
+import { pauseSync } from '../lib/store';
 
 /* ───────── chargement unique de la base locale (mise en cache par le service worker) ───────── */
-let kbPromise: Promise<{ engine: Engine; bytes: number; docs: number; loadMs: number }> | null = null;
+let kbPromise: Promise<{ engine: Engine; bytes: number; docs: number; loadMs: number; indexMs: number }> | null = null;
 function loadKb() {
   kbPromise ??= (async () => {
     const t0 = performance.now();
     const res = await fetch('/kb/index.json');
     if (!res.ok) throw new Error(String(res.status));
     const text = await res.text();
+    const t1 = performance.now();
     const kb = JSON.parse(text) as KbIndex;
     const engine = createEngine(kb);
-    return { engine, bytes: text.length, docs: kb.docs.length, loadMs: performance.now() - t0 };
+    const t2 = performance.now();
+    return { engine, bytes: text.length, docs: kb.docs.length, loadMs: t2 - t0, indexMs: t2 - t1 };
   })();
   kbPromise.catch(() => (kbPromise = null));
   return kbPromise;
@@ -76,6 +79,7 @@ export default function Assistant() {
 
   useEffect(() => {
     refreshOfflineStatus();
+    pauseSync(true);
     let alive = true;
     loadKb()
       .then((r) => {
@@ -86,12 +90,14 @@ export default function Assistant() {
         (window as unknown as { __guide?: unknown }).__guide = {
           version: r.engine.version,
           loadMs: r.loadMs,
+          indexMs: r.indexMs,
           ask: (question: string, o?: Parameters<Engine['ask']>[1]) => r.engine.ask(question, { online: navigator.onLine, uiLang: siteLang, ...o }),
         };
       })
       .catch(() => alive && setError(true));
     return () => {
       alive = false;
+      pauseSync(false);
       if (canSpeak) window.speechSynthesis.cancel();
       recRef.current?.stop();
     };

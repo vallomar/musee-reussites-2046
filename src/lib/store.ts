@@ -116,6 +116,7 @@ const toReservation = (b: PublicBooking): Reservation => ({
 const API = '/api/site';
 let lastAuditId = 0;
 let pollMs = 3000;
+let paused = false;
 let timer: number | undefined;
 let inflight = false;
 
@@ -149,7 +150,7 @@ async function pull() {
 function schedule() {
   window.clearTimeout(timer);
   timer = window.setTimeout(async () => {
-    if (document.visibilityState === 'visible') await pull();
+    if (document.visibilityState === 'visible' && !paused) await pull();
     schedule();
   }, pollMs);
 }
@@ -159,7 +160,7 @@ export function startSync() {
   void pull();
   schedule();
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void pull();
+    if (document.visibilityState === 'visible' && !paused) void pull();
   });
 }
 
@@ -167,6 +168,12 @@ export function startSync() {
 export function setLivePolling(fast: boolean) {
   pollMs = fast ? 1200 : 3000;
   if (typeof window !== 'undefined') schedule();
+}
+
+/** Le guide hors ligne n'a pas besoin des places en direct : il suspend la synchronisation (zéro requête réseau). */
+export function pauseSync(p: boolean) {
+  paused = p;
+  if (!p && typeof window !== 'undefined') void pull();
 }
 
 export const refreshNow = () => pull();
