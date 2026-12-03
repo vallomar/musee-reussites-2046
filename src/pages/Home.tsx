@@ -49,8 +49,8 @@ export default function Home() {
       <section className="hero" aria-labelledby="hero-title">
         <div>
           <p className="kicker">{t('heroKicker')}</p>
-          <h1 id="hero-title" className="fade-title">
-            <span className="glitch">{t('heroTitle')}</span>
+          <h1 id="hero-title">
+            <span className="glitch fade-title">{t('heroTitle')}</span>
           </h1>
           <p className="lead">{t('heroText')}</p>
           <div className="btn-row" style={{ marginTop: '1.5rem' }}>

@@ -30,6 +30,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const { settings } = useStore();
   const { t, lang } = useT();
   const [open, setOpen] = useState(false);
+  const [a11yOpen, setA11yOpen] = useState(false);
   const loc = useLocation();
   const mainRef = useRef<HTMLElement>(null);
   const first = useRef(true);
@@ -94,6 +95,14 @@ export default function Layout({ children }: { children: ReactNode }) {
             >
               <span aria-hidden="true">☰</span> Menu
             </button>
+            <button
+              className="btn btn-ghost menu-btn"
+              aria-expanded={a11yOpen}
+              aria-controls="a11y-bar"
+              onClick={() => setA11yOpen((o) => !o)}
+            >
+              <span aria-hidden="true">Aa</span> <span className="sr-only">{t('a11yTools')}</span>
+            </button>
             <nav id="main-nav" className={`nav ${open ? 'open' : ''}`} aria-label={t('mainNav')}>
               <ul>
                 {nav.map(([to, label]) => (
@@ -104,7 +113,7 @@ export default function Layout({ children }: { children: ReactNode }) {
               </ul>
             </nav>
           </div>
-          <div className="a11y-bar" role="group" aria-label={t('a11yTools')}>
+          <div id="a11y-bar" className={`a11y-bar ${a11yOpen ? 'open' : ''}`} role="group" aria-label={t('a11yTools')}>
             <fieldset>
               <legend>{t('textSize')}</legend>
               {sizes.map(([v, l, aria]) => (
@@ -132,7 +141,7 @@ export default function Layout({ children }: { children: ReactNode }) {
         </div>
       </header>
       <main id="main" ref={mainRef} tabIndex={-1}>
-        <div className="wrap">{children}</div>
+        <div className="wrap" lang={lang === 'fr' ? undefined : 'fr'} dir={lang === 'ar' ? 'ltr' : undefined}>{children}</div>
       </main>
       <footer className="site-footer">
         <div className="wrap">
