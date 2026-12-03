@@ -21,6 +21,7 @@ export interface Settings {
   contrast: boolean;
   reduceMotion: boolean;
   lang: Lang;
+  theme: 'auto' | 'light' | 'dark';
 }
 
 /** live = données partagées avec le serveur (et donc avec le serveur MCP) ; offline = repli local. */
@@ -44,7 +45,7 @@ interface State {
 }
 
 const KEY = 'musee-2046:v1';
-const defaultSettings: Settings = { textScale: 1, contrast: false, reduceMotion: false, lang: 'fr' };
+const defaultSettings: Settings = { textScale: 1, contrast: false, reduceMotion: false, lang: 'fr', theme: 'auto' };
 
 function safeLoad(): Persisted {
   try {

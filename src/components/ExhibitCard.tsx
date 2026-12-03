@@ -22,7 +22,7 @@ export default function ExhibitCard({ e, headingLevel = 3 }: { e: Exhibit; headi
     <article className="card" style={{ '--room': room.color } as CSSProperties}>
       <div className="emoji" aria-hidden="true">{e.emoji}</div>
       <p className="meta" style={{ marginTop: 0 }}>
-        <strong style={{ color: room.color }}>{e.year}</strong> · {room.name}
+        <strong className="room-ink">{e.year}</strong> · {room.name}
       </p>
       <H style={{ fontSize: '1.2rem', margin: 0 }}>
         <Link to={`/oeuvres/${e.id}`}>{e.title}</Link>

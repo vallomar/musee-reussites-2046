@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { NavLink, Link, useLocation } from 'react-router-dom';
+import { Accessibility, Bot, Menu, Moon, Sun, SunMoon, X } from 'lucide-react';
 import { actions, useStore, type Lang } from '../lib/store';
 import { useT } from '../lib/i18n';
 
@@ -41,6 +42,8 @@ export default function Layout({ children }: { children: ReactNode }) {
     h.dir = lang === 'ar' ? 'rtl' : 'ltr';
     h.classList.toggle('hc', settings.contrast);
     h.classList.toggle('reduce-motion', settings.reduceMotion);
+    h.classList.toggle('theme-light', settings.theme === 'light');
+    h.classList.toggle('theme-dark', settings.theme === 'dark');
     h.style.setProperty('--scale', String(settings.textScale));
   }, [settings, lang]);
 
@@ -60,7 +63,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     ['/frise', t('navTimeline')],
     ['/visites', t('navTours')],
     ['/reservations', t('navBookings')],
-    ['/a-propos', t('navAbout')],
+    ['/mcp', t('navAi')],
   ];
 
   const sizes: Array<[1 | 1.15 | 1.3, string, string]> = [
@@ -87,31 +90,34 @@ export default function Layout({ children }: { children: ReactNode }) {
                 <small>{t('years')}</small>
               </span>
             </Link>
-            <button
-              className="btn btn-ghost menu-btn"
-              aria-expanded={open}
-              aria-controls="main-nav"
-              onClick={() => setOpen((o) => !o)}
-            >
-              <span aria-hidden="true">☰</span> Menu
-            </button>
-            <button
-              className="btn btn-ghost menu-btn"
-              aria-expanded={a11yOpen}
-              aria-controls="a11y-bar"
-              onClick={() => setA11yOpen((o) => !o)}
-            >
-              <span aria-hidden="true">Aa</span> <span className="sr-only">{t('a11yTools')}</span>
-            </button>
             <nav id="main-nav" className={`nav ${open ? 'open' : ''}`} aria-label={t('mainNav')}>
               <ul>
                 {nav.map(([to, label]) => (
                   <li key={to}>
-                    <NavLink to={to} end={to === '/'}>{label}</NavLink>
+                    <NavLink to={to} end={to === '/'} className={to === '/mcp' ? 'nav-ai' : undefined}>
+                      {to === '/mcp' && <Bot size={16} aria-hidden="true" />}
+                      {label}
+                    </NavLink>
                   </li>
                 ))}
               </ul>
             </nav>
+            <div className="header-tools">
+              <button
+                className="icon-btn"
+                aria-label={`Thème : ${settings.theme === 'auto' ? 'automatique' : settings.theme === 'light' ? 'clair' : 'sombre'} (changer)`}
+                title="Thème clair / sombre"
+                onClick={() => actions.setSettings({ theme: settings.theme === 'auto' ? 'light' : settings.theme === 'light' ? 'dark' : 'auto' })}
+              >
+                {settings.theme === 'auto' ? <SunMoon size={18} aria-hidden="true" /> : settings.theme === 'light' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+              </button>
+              <button className="icon-btn" aria-expanded={a11yOpen} aria-controls="a11y-bar" title={t('a11yTools')} onClick={() => setA11yOpen((o) => !o)}>
+                <Accessibility size={18} aria-hidden="true" /> <span className="sr-only">{t('a11yTools')}</span>
+              </button>
+              <button className="icon-btn menu-btn" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen((o) => !o)}>
+                {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />} <span className="sr-only">Menu</span>
+              </button>
+            </div>
           </div>
           <div id="a11y-bar" className={`a11y-bar ${a11yOpen ? 'open' : ''}`} role="group" aria-label={t('a11yTools')}>
             <fieldset>
@@ -144,16 +150,29 @@ export default function Layout({ children }: { children: ReactNode }) {
         <div className="wrap" lang={lang === 'fr' ? undefined : 'fr'} dir={lang === 'ar' ? 'ltr' : undefined}>{children}</div>
       </main>
       <footer className="site-footer">
-        <div className="wrap">
-          <p>
-            <strong>{t('museum')}</strong> · {t('footerFiction')}
-          </p>
-          <p>{t('footerTeam')}</p>
-          <p>
-            <Link to="/reservations/S-2030-SAM-14/verifier">Data Detective : vérifier un résultat</Link> ·{' '}
-            <Link to="/a-propos">{t('navAbout')}</Link> ·{' '}
-            <a href="https://github.com/vallomar/musee-reussites-2046">Code source (GitHub)</a>
-          </p>
+        <div className="wrap footer-grid">
+          <div className="footer-brand">
+            <p><strong>{t('museum')}</strong></p>
+            <p>{t('footerFiction')}</p>
+            <p>{t('footerTeam')}</p>
+          </div>
+          <nav aria-labelledby="f-visit">
+            <h2 id="f-visit">Visiter</h2>
+            <ul>
+              <li><Link to="/salles">{t('navRooms')}</Link></li>
+              <li><Link to="/frise">{t('navTimeline')}</Link></li>
+              <li><Link to="/visites">{t('navTours')}</Link></li>
+              <li><Link to="/a-propos">{t('navAbout')}</Link></li>
+            </ul>
+          </nav>
+          <nav aria-labelledby="f-jury">
+            <h2 id="f-jury">Pour le jury</h2>
+            <ul>
+              <li><Link to="/mcp">Concierge IA (serveur MCP)</Link></li>
+              <li><Link to="/reservations/S-2030-SAM-14/verifier">Data Detective : vérifier un résultat</Link></li>
+              <li><a href="https://github.com/vallomar/musee-reussites-2046">Code source (GitHub)</a></li>
+            </ul>
+          </nav>
         </div>
       </footer>
     </>

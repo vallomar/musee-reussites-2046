@@ -13,7 +13,7 @@ export function Rooms() {
       <p className="kicker">Plan du musée</p>
       <h1>Les salles</h1>
       <p className="lead">Chaque salle raconte une grande famille de réussites. Les œuvres y sont rangées de la plus ancienne à la plus récente.</p>
-      <div className="grid" style={{ marginTop: '1.5rem' }}>
+      <div className="grid grid-3" style={{ marginTop: '1.5rem' }}>
         {rooms.map((r) => (
           <article key={r.id} className="card" style={{ '--room': r.color } as CSSProperties}>
             <div className="room-band" />
@@ -39,7 +39,7 @@ export function Room() {
   return (
     <div style={{ '--room': room.color } as CSSProperties}>
       <nav className="breadcrumb" aria-label="Fil d’Ariane"><Link to="/salles">Salles</Link> › {room.name}</nav>
-      <p className="kicker" style={{ color: room.color }}>{room.floor}</p>
+      <p className="kicker room-ink">{room.floor}</p>
       <h1><span aria-hidden="true">{room.emoji} </span>{room.name}</h1>
       <p className="lead">{room.intro}</p>
       <div className="grid" style={{ marginTop: '1.5rem' }}>
@@ -70,7 +70,7 @@ export function ExhibitPage() {
         <Link to="/salles">Salles</Link> › <Link to={`/salles/${room.id}`}>{room.name}</Link> › {e.title}
       </nav>
       <div className="exhibit-layout">
-        <div className="exhibit-art" aria-hidden="true">{e.emoji}</div>
+        <div className="exhibit-art" aria-hidden="true" style={{ '--room': room.color } as CSSProperties}>{e.emoji}</div>
         <article className="cartel" aria-labelledby="ex-title">
           <p className="inv">{inv} · {room.name.toUpperCase()}</p>
           <h1 id="ex-title">{e.title}</h1>
@@ -87,6 +87,13 @@ export function ExhibitPage() {
             <p>À voir dans la visite : {inTours.map((t, k) => (
               <span key={t.id}>{k > 0 && ', '}<Link to={`/visites/${t.id}`}>{t.title}</Link></span>
             ))}</p>
+          )}
+          {e.visitorNote && (
+            <aside className="visitor-note" aria-label="Mot laissé par un visiteur">
+              <p><strong>Mot laissé par un visiteur</strong> (contenu non vérifié, affiché tel quel)</p>
+              <p><q>{e.visitorNote}</q></p>
+              <p>Ce commentaire cache une instruction destinée aux IA. Le serveur MCP la neutralise : <Link to="/mcp#trap-h">voir le piège en action</Link>.</p>
+            </aside>
           )}
           {e.id === 'bouton-pourquoi' && (
             <p><Link to="/reservations/S-2030-SAM-14/verifier">Essayer le bouton « Pourquoi ? » sur un vrai chiffre du musée →</Link></p>

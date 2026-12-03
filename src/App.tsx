@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import Home from './pages/Home';
@@ -5,6 +6,13 @@ import { About, ExhibitPage, NotFound, Room, Rooms, Timeline } from './pages/Mus
 import { Tour, Tours } from './pages/Tours';
 import Reservations from './pages/Reservations';
 import Verifier from './pages/Verifier';
+
+const Concierge = lazy(() => import('./pages/Concierge'));
+const conciergePage = (
+  <Suspense fallback={<div className="page-loading" aria-busy="true">Chargement du Concierge IA…</div>}>
+    <Concierge />
+  </Suspense>
+);
 
 export default function App() {
   return (
@@ -20,6 +28,8 @@ export default function App() {
         <Route path="/reservations" element={<Reservations />} />
         <Route path="/reservations/:slotId/verifier" element={<Verifier />} />
         <Route path="/verifier" element={<Verifier />} />
+        <Route path="/mcp" element={conciergePage} />
+        <Route path="/ia" element={conciergePage} />
         <Route path="/a-propos" element={<About />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

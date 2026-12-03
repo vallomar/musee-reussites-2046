@@ -6,6 +6,7 @@ import { tours } from '../data/tours';
 import { useT } from '../lib/i18n';
 import { usePageTitle } from '../components/Layout';
 import ExhibitCard from '../components/ExhibitCard';
+import { ArrowRight, Bot, Search } from 'lucide-react';
 
 function HeroArt() {
   return (
@@ -18,8 +19,8 @@ function HeroArt() {
           <stop offset="1" stopColor="#152447" />
         </radialGradient>
       </defs>
-      <circle cx="200" cy="200" r="190" fill="none" stroke="#2c3870" strokeDasharray="2 8" />
-      <circle cx="200" cy="200" r="140" fill="none" stroke="#2c3870" />
+      <circle cx="200" cy="200" r="190" fill="none" stroke="currentColor" strokeOpacity=".18" strokeDasharray="2 8" />
+      <circle cx="200" cy="200" r="140" fill="none" stroke="currentColor" strokeOpacity=".14" />
       <circle cx="200" cy="200" r="78" fill="url(#earth)" />
       <path d="M150 180c20-10 30 5 45-2s25-20 40-8 5 30-10 35-30-5-45 5-25 0-30-30z" fill="#8be0a4" opacity=".8" />
       <g className="orbit">
@@ -32,7 +33,7 @@ function HeroArt() {
           );
         })}
       </g>
-      <text x="200" y="385" textAnchor="middle" fill="#b9c2de" fontSize="14" fontFamily="Inter Variable, sans-serif" letterSpacing="4">
+      <text x="200" y="385" textAnchor="middle" fill="currentColor" fillOpacity=".6" fontSize="14" fontFamily="Inter Variable, sans-serif" letterSpacing="4">
         2006 · · · 2026 · · · 2046
       </text>
     </svg>
@@ -53,26 +54,41 @@ export default function Home() {
             <span className="glitch fade-title">{t('heroTitle')}</span>
           </h1>
           <p className="lead">{t('heroText')}</p>
-          <div className="btn-row" style={{ marginTop: '1.5rem' }}>
-            <Link className="btn btn-primary" to="/salles">{t('heroCta')} <span aria-hidden="true">→</span></Link>
+          <div className="btn-row" style={{ marginTop: '1.75rem' }}>
+            <Link className="btn btn-primary" to="/salles">{t('heroCta')} <ArrowRight size={18} aria-hidden="true" /></Link>
             <Link className="btn btn-ghost" to="/visites">{t('heroCta2')}</Link>
+          </div>
+          <div className="hero-stats" aria-label="Le musée en chiffres">
+            <div><strong>{exhibits.length}</strong><span>œuvres</span></div>
+            <div><strong>{rooms.length}</strong><span>salles</span></div>
+            <div><strong>40</strong><span>ans de réussites</span></div>
+            <div><strong>7</strong><span>outils pour les IA</span></div>
           </div>
         </div>
         <HeroArt />
       </section>
 
+      <aside className="ai-band" aria-labelledby="ai-title">
+        <div className="ai-icon" aria-hidden="true"><Bot size={28} /></div>
+        <div>
+          <h2 id="ai-title">Nouveau : le musée parle aux IA</h2>
+          <p>Claude, ChatGPT ou Cursor peuvent chercher une œuvre, vérifier les places et réserver une visite à votre place, avec votre accord. Regardez-les faire en direct.</p>
+        </div>
+        <Link className="btn btn-primary" to="/mcp">Ouvrir le Concierge IA <ArrowRight size={18} aria-hidden="true" /></Link>
+      </aside>
+
       <aside className="demo-box" aria-labelledby="demo-title">
         <div>
-          <p id="demo-title"><strong><span aria-hidden="true">🔎</span> {t('demoHint')}</strong></p>
+          <p id="demo-title"><strong><Search size={16} aria-hidden="true" style={{ verticalAlign: '-2px' }} /> {t('demoHint')}</strong></p>
           <p>{t('demoHintText')}</p>
         </div>
-        <Link className="btn btn-primary" to="/reservations/S-2030-SAM-14/verifier">{t('demoHintCta')}</Link>
+        <Link className="btn btn-ghost" to="/reservations/S-2030-SAM-14/verifier">{t('demoHintCta')}</Link>
       </aside>
 
       <section className="section" aria-labelledby="rooms-title">
         <h2 id="rooms-title">Six salles, quarante ans de réussites</h2>
         <p className="lead">{exhibits.length} œuvres, des faits réels jusqu’en 2026 et des souvenirs du futur au-delà. Choisissez une salle ou laissez-vous guider.</p>
-        <div className="grid">
+        <div className="grid grid-3">
           {rooms.map((r) => (
             <article key={r.id} className="card" style={{ '--room': r.color } as CSSProperties}>
               <div className="room-band" />
